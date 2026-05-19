@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D翻转卡片 3D Flip Card</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  .card-container {
+    perspective: 1000px;
+    width: 300px;
+    height: 420px;
+  }
+
+  .card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+  }
+
+  .card:hover {
+    transform: rotateY(180deg);
+  }
+
+  .card-front, .card-back {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 30px;
+  }
+
+  /* 正面 */
+  .card-front {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    transform: rotateY(180deg);
+    color: white;
+    overflow: hidden;
+  }
+
+  .card-front .card-number {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: 4px;
+  }
+
+  .card-front .card-label {
+    font-size: 12px;
+    opacity: 0.6;
+    letter-spacing: 2px;
+  }
+
+  .card-front .card-holder {
+    font-size: 14px;
+    letter-spacing: 1px;
+    margin-top: auto;
+    align-self: flex-start;
+  }
+
+  /* 光晕 */
+  .glow {
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.12), transparent 70%);
+    animation: glowPulse 3s ease-in-out infinite alternate;
+  }
+
+  .glow:nth-child(1) { top: -50px; right: -50px; }
+  .glow:nth-child(2) { bottom: -30px; left: -30px; animation-delay: 1.5s; }
+
+  @keyframes glowPulse {
+    0% { transform: scale(1); opacity: 0.5; }
+    100% { transform: scale(1.3); opacity: 1; }
+  }
+
+  /* 反面 */
+  .card-back {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    border: 1px solid rgba(102, 126, 234, 0.2);
+    overflow: hidden;
+  }
+
+  .card-back .mag-stripe {
+    width: 100%;
+    height: 50px;
+    background: #2a2a3e;
+    margin-top: -40px;
+  }
+
+  .card-back .sig-strip {
+    width: 70%;
+    height: 36px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 12px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+  }
+
+  .card-back .cvv {
+    font-size: 14px;
+    color: #667eea;
+    font-weight: 600;
+  }
+
+  /* 灯光扫过效果 */
+  .light-overlay {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 20px;
+    pointer-events: none;
+  }
+
+  .light-overlay::after {
+    content: '';
+    position: absolute;
+    width: 50%;
+    height: 200%;
+    top: -50%;
+    background: linear-gradient(
+      120deg,
+      transparent 30%,
+      rgba(255, 255, 255, 0.08) 50%,
+      transparent 70%
+    );
+    animation: lightSweep 3s ease-in-out infinite;
+  }
+
+  @keyframes lightSweep {
+    0% { transform: translateX(-120%); }
+    100% { transform: translateX(120%); }
+  }
+
+  .hint {
+    position: absolute;
+    bottom: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255,255,255,0.3);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+  <div style="position: relative;">
+    <div class="card-container">
+      <div class="card">
+        <!-- 正面 -->
+        <div class="card-front">
+          <div class="glow"></div>
+          <div class="glow"></div>
+          <div class="card-label">CARD NUMBER</div>
+          <div class="card-number">4285 •••• •••• 7291</div>
+          <div class="card-holder">FLIP CARD DEMO</div>
+        </div>
+        <!-- 反面 -->
+        <div class="card-back">
+          <div class="light-overlay"></div>
+          <div class="mag-stripe"></div>
+          <div class="card-label" style="color: rgba(255,255,255,0.4); margin-top: 20px;">AUTHORIZED SIGNATURE</div>
+          <div class="sig-strip">
+            <span class="cvv">•••</span>
+          </div>
+          <div style="margin-top: auto; color: rgba(255,255,255,0.2); font-size: 11px;">Hover to flip back</div>
+        </div>
+      </div>
+    </div>
+    <div class="hint">悬停卡片查看翻转效果</div>
+  </div>
+</body>
+</html>

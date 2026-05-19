@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>晶体升级按钮 Crystal Upgrade Button</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 50px;
+    background: #0a0a1a;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  .crystal-btn {
+    position: relative;
+    padding: 20px 56px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-top-color: rgba(255, 255, 255, 0.35);
+    border-left-color: rgba(255, 255, 255, 0.28);
+    border-radius: 14px;
+    cursor: pointer;
+    overflow: hidden;
+    transition: all 0.4s ease;
+
+    /* 背景渐变 */
+    background: linear-gradient(135deg, #ff0066, #9900ff, #00ccff);
+
+    /* 棱角感滤镜 */
+    filter: contrast(1.1) brightness(1.05);
+
+    /* 多层光斑阴影 */
+    box-shadow:
+      inset 0 2px 4px rgba(255, 255, 255, 0.25),
+      inset 0 -2px 4px rgba(0, 0, 0, 0.2),
+      0 4px 15px rgba(255, 0, 102, 0.3),
+      0 -3px 12px rgba(0, 204, 255, 0.25),
+      0 0 30px rgba(153, 0, 255, 0.2),
+      0 0 60px rgba(255, 0, 102, 0.1),
+      3px 5px 10px rgba(255, 200, 100, 0.2),
+      -4px 3px 8px rgba(100, 200, 255, 0.2),
+      5px -3px 12px rgba(153, 0, 255, 0.15),
+      -3px -5px 10px rgba(255, 100, 150, 0.15);
+  }
+
+  /* 毛玻璃覆盖 */
+  .crystal-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(4px);
+    border-radius: inherit;
+  }
+
+  /* 高光扫过 */
+  .crystal-btn::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.15),
+      transparent
+    );
+    transition: left 0.5s ease;
+  }
+
+  .crystal-btn:hover {
+    filter: hue-rotate(60deg) contrast(1.15) brightness(1.08);
+    transform: translateY(-3px) scale(1.02);
+    box-shadow:
+      inset 0 2px 4px rgba(255, 255, 255, 0.3),
+      inset 0 -2px 4px rgba(0, 0, 0, 0.25),
+      0 6px 20px rgba(255, 0, 102, 0.4),
+      0 -4px 16px rgba(0, 204, 255, 0.35),
+      0 0 40px rgba(153, 0, 255, 0.3),
+      0 0 80px rgba(255, 0, 102, 0.15);
+  }
+
+  .crystal-btn:hover::after {
+    left: 120%;
+  }
+
+  .crystal-btn:active {
+    transform: translateY(1px) scale(0.98);
+    filter: hue-rotate(60deg) contrast(1.2) brightness(1.1);
+  }
+
+  .btn-text {
+    position: relative;
+    z-index: 1;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  }
+
+  /* 第二个按钮 — 绿色晶体 */
+  .crystal-btn.green {
+    background: linear-gradient(135deg, #00ff88, #00ccff, #00ffcc);
+    box-shadow:
+      inset 0 2px 4px rgba(255, 255, 255, 0.25),
+      inset 0 -2px 4px rgba(0, 0, 0, 0.15),
+      0 4px 15px rgba(0, 255, 136, 0.3),
+      0 -3px 12px rgba(0, 204, 255, 0.25),
+      0 0 30px rgba(0, 255, 204, 0.2),
+      4px 4px 12px rgba(0, 255, 136, 0.2),
+      -3px -4px 10px rgba(0, 204, 255, 0.2);
+  }
+
+  .row { display: flex; gap: 24px; }
+</style>
+</head>
+<body>
+  <div class="row">
+    <button class="crystal-btn"><span class="btn-text">✦ Upgrade Now</span></button>
+    <button class="crystal-btn green"><span class="btn-text">✧ Crystal</span></button>
+  </div>
+</body>
+</html>

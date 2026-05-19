@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>视差 Banner 效果 Parallax Banner</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0a0a0a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    gap: 30px;
+    padding: 20px;
+  }
+
+  .info {
+    text-align: center;
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .info strong { color: rgba(255, 255, 255, 0.7); }
+
+  /* ===== Banner 容器 ===== */
+  .hero-banner {
+    position: relative;
+    width: 900px;
+    max-width: 95vw;
+    height: 500px;
+    border-radius: 20px;
+    overflow: hidden;
+    cursor: crosshair;
+    background: linear-gradient(160deg, #0c1445, #1a0a3e, #0a0a2e);
+  }
+
+  /* 公共图层 — inset 负值留出位移余量 */
+  .layer {
+    position: absolute;
+    inset: -10%;
+    width: 120%;
+    height: 120%;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  /* ===== 图层 1: 星空背景（最远） ===== */
+  .layer-bg {
+    z-index: 1;
+  }
+
+  .stars-canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ===== 图层 2: 远山 ===== */
+  .layer-mountains {
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .mountain {
+    position: absolute;
+    bottom: 10%;
+    border-radius: 50% 50% 0 0;
+  }
+
+  .mountain-1 {
+    left: 5%;
+    width: 35%;
+    height: 45%;
+    background: linear-gradient(180deg, #1a1a4e, #12123a);
+  }
+
+  .mountain-2 {
+    left: 25%;
+    width: 45%;
+    height: 55%;
+    background: linear-gradient(180deg, #1e1e5a, #141444);
+  }
+
+  .mountain-3 {
+    right: 5%;
+    width: 40%;
+    height: 40%;
+    background: linear-gradient(180deg, #1a1a50, #101040);
+  }
+
+  /* ===== 图层 3: 近山/雾气 ===== */
+  .layer-hills {
+    z-index: 3;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .hill {
+    position: absolute;
+    bottom: 0;
+    border-radius: 50% 50% 0 0;
+  }
+
+  .hill-1 {
+    left: -5%;
+    width: 50%;
+    height: 30%;
+    background: linear-gradient(180deg, #252568, #1a1a50);
+  }
+
+  .hill-2 {
+    right: -5%;
+    width: 55%;
+    height: 25%;
+    background: linear-gradient(180deg, #282870, #1c1c55);
+  }
+
+  /* ===== 图层 4: 文字 ===== */
+  .layer-text {
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 12px;
+  }
+
+  .title {
+    font-size: clamp(28px, 5vw, 56px);
+    font-weight: 800;
+    color: #fff;
+    text-shadow:
+      0 0 40px rgba(102, 126, 234, 0.4),
+      0 0 80px rgba(118, 75, 162, 0.2);
+    letter-spacing: 2px;
+  }
+
+  .subtitle {
+    font-size: clamp(12px, 1.8vw, 18px);
+    color: rgba(255, 255, 255, 0.5);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+  }
+
+  /* ===== 图层 5: 前景元素（最近） ===== */
+  .layer-fg {
+    z-index: 5;
+  }
+
+  .fg-element {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.6;
+  }
+
+  .fg-1 {
+    width: 60px;
+    height: 60px;
+    bottom: 15%;
+    left: 12%;
+    background: radial-gradient(circle, rgba(102, 126, 234, 0.4), transparent);
+    box-shadow: 0 0 30px rgba(102, 126, 234, 0.2);
+  }
+
+  .fg-2 {
+    width: 40px;
+    height: 40px;
+    bottom: 25%;
+    right: 18%;
+    background: radial-gradient(circle, rgba(168, 85, 247, 0.4), transparent);
+    box-shadow: 0 0 25px rgba(168, 85, 247, 0.2);
+  }
+
+  .fg-3 {
+    width: 25px;
+    height: 25px;
+    top: 20%;
+    right: 25%;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.5), transparent);
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
+  }
+
+  .fg-4 {
+    width: 35px;
+    height: 35px;
+    top: 30%;
+    left: 20%;
+    background: radial-gradient(circle, rgba(236, 72, 153, 0.4), transparent);
+    box-shadow: 0 0 20px rgba(236, 72, 153, 0.15);
+  }
+
+  /* 月亮 */
+  .moon {
+    position: absolute;
+    top: 12%;
+    right: 15%;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 40%, #fef3c7, #fde68a);
+    box-shadow:
+      0 0 40px rgba(253, 230, 138, 0.4),
+      0 0 80px rgba(253, 230, 138, 0.15),
+      0 0 120px rgba(253, 230, 138, 0.08);
+  }
+
+  /* ===== 调试面板 ===== */
+  .debug-panel {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    background: rgba(0, 0, 0, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.6);
+    line-height: 1.8;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: 100;
+    min-width: 240px;
+  }
+
+  .debug-panel .label { color: rgba(255,255,255,0.3); }
+  .debug-panel .val { color: #667eea; font-weight: 600; }
+  .debug-panel .running { color: #34d399; }
+  .debug-panel .stopped { color: #f87171; }
+
+  /* 减少动态效果降级 */
+  @media (prefers-reduced-motion: reduce) {
+    .layer { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="info">
+    <strong>在 Banner 区域内移动鼠标</strong> — 图层会以不同速度响应<br>
+    鼠标离开后自动复位 | 右下角为实时调试面板
+  </div>
+
+  <div class="hero-banner" id="banner">
+    <!-- 图层 1: 星空（最远） -->
+    <div class="layer layer-bg" id="layerBg">
+      <canvas class="stars-canvas" id="starsCanvas"></canvas>
+    </div>
+
+    <!-- 图层 2: 远山 -->
+    <div class="layer layer-mountains" id="layerMountains">
+      <div class="mountain mountain-1"></div>
+      <div class="mountain mountain-2"></div>
+      <div class="mountain mountain-3"></div>
+      <div class="moon"></div>
+    </div>
+
+    <!-- 图层 3: 近山 -->
+    <div class="layer layer-hills" id="layerHills">
+      <div class="hill hill-1"></div>
+      <div class="hill hill-2"></div>
+    </div>
+
+    <!-- 图层 4: 文字 -->
+    <div class="layer layer-text" id="layerText">
+      <div class="title">Parallax Banner</div>
+      <div class="subtitle">视差效果 · Lerp 缓动 · 渲染循环</div>
+    </div>
+
+    <!-- 图层 5: 前景光球（最近） -->
+    <div class="layer layer-fg" id="layerFg">
+      <div class="fg-element fg-1"></div>
+      <div class="fg-element fg-2"></div>
+      <div class="fg-element fg-3"></div>
+      <div class="fg-element fg-4"></div>
+    </div>
+  </div>
+
+  <!-- 调试面板 -->
+  <div class="debug-panel" id="debugPanel">
+    <div><span class="label">Normalized: </span><span class="val" id="dbgNorm">0, 0</span></div>
+    <div><span class="label">Target:     </span><span class="val" id="dbgTarget">0.0, 0.0</span></div>
+    <div><span class="label">Current:    </span><span class="val" id="dbgCurrent">0.0, 0.0</span></div>
+    <div><span class="label">Loop:       </span><span class="stopped" id="dbgLoop">stopped</span></div>
+  </div>
+
+<script>
+  // ===== 1. 星空绘制 =====
+  const canvas = document.getElementById('starsCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+
+  const stars = [];
+  for (let i = 0; i < 150; i++) {
+    stars.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.5 + 0.3,
+      a: Math.random() * 0.6 + 0.2,
+    });
+  }
+
+  function drawStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    stars.forEach(s => {
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 255, 255, ${s.a})`;
+      ctx.fill();
+    });
+  }
+  drawStars();
+
+  // ===== 2. 无障碍检测 =====
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isTouchDevice = 'ontouchstart' in window && navigator.maxTouchPoints > 0;
+
+  if (prefersReducedMotion || isTouchDevice) {
+    document.getElementById('debugPanel').innerHTML +=
+      '<div style="color: #fbbf24; margin-top: 6px;">⚠ 降级模式：' +
+      (prefersReducedMotion ? '减少动态效果' : '触屏设备') + '</div>';
+  }
+
+  // ===== 3. 配置与逻辑分离 =====
+  const banner = document.getElementById('banner');
+
+  // 每层配置：元素 + X/Y 方向最大像素偏移
+  const layerConfigs = [
+    { el: document.getElementById('layerBg'),        maxDX: 6,   maxDY: 4 },   // 最远
+    { el: document.getElementById('layerMountains'),  maxDX: 14,  maxDY: 9 },
+    { el: document.getElementById('layerHills'),      maxDX: 22,  maxDY: 14 },
+    { el: document.getElementById('layerText'),       maxDX: 32,  maxDY: 20 },
+    { el: document.getElementById('layerFg'),         maxDX: 48,  maxDY: 32 },  // 最近
+  ];
+
+  // 每层维护独立的 current 位置
+  const layerStates = layerConfigs.map(() => ({ cx: 0, cy: 0 }));
+
+  // 全局目标位置（标准化后）
+  const target = { x: 0, y: 0 };
+
+  // 渲染循环状态
+  let isRunning = false;
+  let rafId = null;
+  const LERP_FACTOR = 0.1;
+  const STOP_THRESHOLD = 0.01;
+
+  // ===== 4. 输入标准化 =====
+  function handlePointerMove(e) {
+    if (prefersReducedMotion) return;
+
+    const rect = banner.getBoundingClientRect();
+
+    // 视口坐标 → 相对容器左上角
+    const localX = e.clientX - rect.left;
+    const localY = e.clientY - rect.top;
+
+    // 以容器中心为原点（带方向）
+    const centerX = localX - rect.width / 2;
+    const centerY = localY - rect.height / 2;
+
+    // 标准化到 [-1, 1]
+    target.x = centerX / (rect.width / 2);
+    target.y = centerY / (rect.height / 2);
+
+    // 更新调试面板
+    document.getElementById('dbgNorm').textContent =
+      `${target.x.toFixed(2)}, ${target.y.toFixed(2)}`;
+
+    startRender();
+  }
+
+  // ===== 5. 复位机制 =====
+  function handlePointerLeave() {
+    target.x = 0;
+    target.y = 0;
+    startRender();
+  }
+
+  // ===== 6. 渲染循环 =====
+  function startRender() {
+    if (isRunning) return;
+    isRunning = true;
+    document.getElementById('dbgLoop').textContent = 'running';
+    document.getElementById('dbgLoop').className = 'running';
+    rafId = requestAnimationFrame(render);
+  }
+
+  function render() {
+    let allSettled = true;
+
+    // 遍历每层配置，统一计算
+    layerConfigs.forEach((config, i) => {
+      const state = layerStates[i];
+
+      // 目标像素位移 = 标准化输入 × 最大偏移量
+      const tx = target.x * config.maxDX;
+      const ty = target.y * config.maxDY;
+
+      // 线性插值：每帧前进差值的 10%
+      state.cx += (tx - state.cx) * LERP_FACTOR;
+      state.cy += (ty - state.cy) * LERP_FACTOR;
+
+      // 阈值判断：是否足够接近
+      const dx = Math.abs(tx - state.cx);
+      const dy = Math.abs(ty - state.cy);
+
+      if (dx < STOP_THRESHOLD && dy < STOP_THRESHOLD) {
+        state.cx = tx;
+        state.cy = ty;
+      } else {
+        allSettled = false;
+      }
+
+      // 更新 transform
+      config.el.style.transform = `translate(${state.cx}px, ${state.cy}px)`;
+    });
+
+    // 更新调试面板
+    document.getElementById('dbgTarget').textContent =
+      `${(target.x * layerConfigs[3].maxDX).toFixed(1)}, ${(target.y * layerConfigs[3].maxDY).toFixed(1)}`;
+    document.getElementById('dbgCurrent').textContent =
+      `${layerStates[3].cx.toFixed(1)}, ${layerStates[3].cy.toFixed(1)}`;
+
+    // 全部归位 → 停止循环
+    if (allSettled) {
+      isRunning = false;
+      document.getElementById('dbgLoop').textContent = 'stopped';
+      document.getElementById('dbgLoop').className = 'stopped';
+      return;
+    }
+
+    rafId = requestAnimationFrame(render);
+  }
+
+  // ===== 7. 事件绑定 =====
+  banner.addEventListener('pointermove', handlePointerMove);
+  banner.addEventListener('pointerleave', handlePointerLeave);
+</script>
+</body>
+</html>

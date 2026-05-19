@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>硅胶拟态 Silicone Neumorphism</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 60px;
+    background: #e0e0e0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  .section-title {
+    font-size: 14px;
+    color: #999;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .row {
+    display: flex;
+    gap: 40px;
+    align-items: center;
+  }
+
+  /* 凹陷效果 */
+  .neu-inset {
+    width: 160px;
+    height: 160px;
+    border-radius: 24px;
+    background: linear-gradient(145deg, #c8c8c8, #f0f0f0);
+    box-shadow:
+      8px 8px 16px #b8b8b8,
+      -8px -8px 16px #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  /* 凸起效果 */
+  .neu-outset {
+    width: 160px;
+    height: 160px;
+    border-radius: 24px;
+    background: linear-gradient(145deg, #f0f0f0, #c8c8c8);
+    box-shadow:
+      8px 8px 16px #b8b8b8,
+      -8px -8px 16px #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  /* 圆形按钮效果 */
+  .neu-circle {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #f0f0f0, #c8c8c8);
+    box-shadow:
+      6px 6px 12px #b8b8b8,
+      -6px -6px 12px #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .neu-circle:active {
+    background: linear-gradient(145deg, #c8c8c8, #f0f0f0);
+    box-shadow:
+      inset 4px 4px 8px #b8b8b8,
+      inset -4px -4px 8px #ffffff;
+  }
+
+  .neu-icon {
+    font-size: 28px;
+  }
+
+  .neu-label {
+    font-size: 13px;
+    color: #888;
+    font-weight: 500;
+  }
+
+  /* 进度条拟态 */
+  .neu-bar-track {
+    width: 300px;
+    height: 14px;
+    border-radius: 7px;
+    background: linear-gradient(145deg, #c8c8c8, #f0f0f0);
+    box-shadow:
+      inset 3px 3px 6px #b8b8b8,
+      inset -3px -3px 6px #ffffff;
+    position: relative;
+  }
+
+  .neu-bar-fill {
+    position: absolute;
+    top: 2px; left: 2px;
+    height: 10px;
+    width: 65%;
+    border-radius: 5px;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+  }
+</style>
+</head>
+<body>
+  <div class="section-title">凹 vs 凸</div>
+  <div class="row">
+    <div class="neu-inset">
+      <span class="neu-icon">🔵</span>
+      <span class="neu-label">凹陷</span>
+    </div>
+    <div class="neu-outset">
+      <span class="neu-icon">🟣</span>
+      <span class="neu-label">凸起</span>
+    </div>
+  </div>
+
+  <div class="section-title">交互按钮</div>
+  <div class="row">
+    <div class="neu-circle"><span class="neu-icon">▶</span></div>
+    <div class="neu-circle"><span class="neu-icon">⏸</span></div>
+    <div class="neu-circle"><span class="neu-icon">⏹</span></div>
+  </div>
+
+  <div class="section-title">进度条</div>
+  <div class="neu-bar-track">
+    <div class="neu-bar-fill"></div>
+  </div>
+</body>
+</html>

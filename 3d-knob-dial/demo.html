@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>立体旋钮 3D Knob Dial</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #1a1a2e;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: #fff;
+    gap: 24px;
+  }
+
+  h2 { font-size: 14px; color: rgba(255,255,255,0.4); letter-spacing: 2px; }
+
+  .knob-container {
+    position: relative;
+    width: 240px;
+    height: 240px;
+  }
+
+  /* 隐藏 input */
+  .knob-container input { display: none; }
+
+  /* 最外层透明圆环 */
+  .outer-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+  }
+
+  /* 深色圆盘 */
+  .disc {
+    position: absolute;
+    inset: 15px;
+    border-radius: 50%;
+    background: #2a2a3e;
+    box-shadow:
+      inset 0 2px 8px rgba(0, 0, 0, 0.6),
+      inset 0 -1px 4px rgba(255, 255, 255, 0.05);
+  }
+
+  /* 刻度线 */
+  .tick {
+    position: absolute;
+    width: 2px;
+    height: 12px;
+    background: rgba(255, 255, 255, 0.15);
+    top: 22px;
+    left: 50%;
+    transform-origin: 0 98px;
+  }
+
+  /* 旋钮组件 */
+  .knob-assembly {
+    position: absolute;
+    inset: 40px;
+    border-radius: 50%;
+  }
+
+  /* 旋钮外圈 */
+  .knob-outer {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: #3a3a50;
+    box-shadow:
+      inset 0 3px 8px rgba(255, 255, 255, 0.08),
+      inset 0 -3px 8px rgba(0, 0, 0, 0.5),
+      0 4px 12px rgba(0, 0, 0, 0.4);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* 旋钮中圈 */
+  .knob-mid {
+    position: absolute;
+    inset: 18px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #4a4a60, #2a2a3e);
+    box-shadow:
+      inset 0 2px 6px rgba(255, 255, 255, 0.06),
+      0 2px 6px rgba(0, 0, 0, 0.3);
+  }
+
+  /* 旋钮顶部 */
+  .knob-top {
+    position: absolute;
+    inset: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, rgba(255,255,255,0.06), transparent 60%);
+    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.4);
+  }
+
+  /* 指针圆点 */
+  .indicator {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #667eea;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    box-shadow:
+      inset 0 1px 2px rgba(0, 0, 0, 0.4),
+      0 0 12px rgba(102, 126, 234, 0.6);
+  }
+
+  /* 光圈 */
+  .glow-ring {
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+    border: 2px solid rgba(102, 126, 234, 0.3);
+    box-shadow: 0 0 20px rgba(102, 126, 234, 0.2);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  /* 数字 */
+  .numbers {
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .num {
+    position: absolute;
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.25);
+    width: 20px;
+    text-align: center;
+    transition: color 0.3s ease;
+  }
+
+  /* 按钮控制 */
+  .controls {
+    display: flex;
+    gap: 12px;
+  }
+
+  .ctrl-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: none;
+    background: #2a2a3e;
+    color: rgba(255,255,255,0.6);
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow:
+      3px 3px 8px rgba(0, 0, 0, 0.4),
+      -3px -3px 8px rgba(255, 255, 255, 0.03);
+    transition: all 0.2s ease;
+  }
+
+  .ctrl-btn:hover { color: #fff; background: #3a3a50; }
+  .ctrl-btn:active { transform: scale(0.95); }
+
+  .value-display {
+    font-size: 32px;
+    font-weight: 700;
+    color: #667eea;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+  <h2>3D KNOB DIAL</h2>
+  <div class="knob-container" id="knob">
+    <div class="outer-ring"></div>
+    <div class="disc" id="disc"></div>
+
+    <div class="knob-assembly">
+      <div class="knob-outer" id="knobOuter">
+        <div class="knob-mid">
+          <div class="knob-top">
+            <div class="indicator"></div>
+          </div>
+        </div>
+      </div>
+      <div class="glow-ring" id="glowRing"></div>
+      <div class="numbers" id="numRing"></div>
+    </div>
+  </div>
+
+  <div class="value-display" id="valueDisplay">0</div>
+  <div class="controls">
+    <button class="ctrl-btn" onclick="rotateKnob(-1)">−</button>
+    <button class="ctrl-btn" onclick="rotateKnob(1)">+</button>
+  </div>
+
+<script>
+  const maxVal = 10;
+  let currentVal = 0;
+  const maxAngle = 270;
+  const startAngle = -135;
+
+  // 生成刻度线
+  const disc = document.getElementById('disc');
+  for (let i = 0; i <= maxVal; i++) {
+    const tick = document.createElement('div');
+    tick.className = 'tick';
+    const angle = startAngle + (maxAngle / maxVal) * i;
+    tick.style.transform = `rotate(${angle}deg)`;
+    disc.appendChild(tick);
+  }
+
+  // 生成数字
+  const numRing = document.getElementById('numRing');
+  for (let i = 0; i <= maxVal; i++) {
+    const num = document.createElement('div');
+    num.className = 'num';
+    num.textContent = i;
+    const angle = startAngle + (maxAngle / maxVal) * i;
+    const rad = (angle - 90) * Math.PI / 180;
+    const r = 88;
+    const x = 50 + r * Math.cos(rad) / 1.0;
+    const y = 50 + r * Math.sin(rad) / 1.0;
+    num.style.left = `calc(${x}% - 10px)`;
+    num.style.top = `calc(${y}% - 8px)`;
+    numRing.appendChild(num);
+  }
+
+  function rotateKnob(delta) {
+    const newVal = Math.max(0, Math.min(maxVal, currentVal + delta));
+    if (newVal === currentVal) return;
+    currentVal = newVal;
+    const angle = startAngle + (maxAngle / maxVal) * currentVal;
+    document.getElementById('knobOuter').style.transform = `rotate(${angle}deg)`;
+    document.getElementById('numRing').style.transform = `rotate(${-angle}deg)`;
+    document.getElementById('valueDisplay').textContent = currentVal;
+
+    const glow = document.getElementById('glowRing');
+    glow.style.opacity = currentVal > 0 ? (currentVal / maxVal) * 0.8 + 0.2 : 0;
+
+    // 高亮当前数字
+    document.querySelectorAll('.num').forEach((n, i) => {
+      n.style.color = i === currentVal ? '#667eea' : 'rgba(255,255,255,0.25)';
+    });
+  }
+</script>
+</body>
+</html>

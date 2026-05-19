@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>backdrop-filter vs filter 对比演示</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    background: #111;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: #fff;
+    padding: 40px;
+  }
+
+  h1 {
+    font-size: 20px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.9);
+    text-align: center;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.4);
+    text-align: center;
+    line-height: 1.8;
+  }
+
+  /* 对比容器 */
+  .comparison {
+    display: flex;
+    gap: 40px;
+    align-items: stretch;
+  }
+
+  .card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .card-label {
+    font-size: 14px;
+    font-weight: 700;
+    padding: 4px 16px;
+    border-radius: 6px;
+    letter-spacing: 1px;
+  }
+
+  .card:nth-child(1) .card-label {
+    background: rgba(102, 126, 234, 0.2);
+    color: #667eea;
+  }
+
+  .card:nth-child(2) .card-label {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+  }
+
+  /* 背景区域 — 带彩色图案 */
+  .demo-area {
+    position: relative;
+    width: 320px;
+    height: 320px;
+    border-radius: 16px;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 20% 30%, #f43f5e 0%, transparent 50%),
+      radial-gradient(circle at 80% 20%, #8b5cf6 0%, transparent 50%),
+      radial-gradient(circle at 50% 80%, #3b82f6 0%, transparent 50%),
+      radial-gradient(circle at 30% 70%, #10b981 0%, transparent 50%),
+      radial-gradient(circle at 70% 60%, #f59e0b 0%, transparent 50%),
+      linear-gradient(135deg, #1e3a5f, #0f172a);
+  }
+
+  /* 背景装饰文字 */
+  .bg-text {
+    position: absolute;
+    font-size: 48px;
+    font-weight: 900;
+    color: rgba(255, 255, 255, 0.15);
+    user-select: none;
+  }
+
+  .bg-text:nth-child(1) { top: 20px; left: 20px; }
+  .bg-text:nth-child(2) { top: 80px; right: 20px; font-size: 36px; }
+  .bg-text:nth-child(3) { bottom: 60px; left: 40px; font-size: 60px; }
+  .bg-text:nth-child(4) { bottom: 10px; right: 30px; font-size: 28px; }
+  .bg-text:nth-child(5) { top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 72px; opacity: 0.08; }
+
+  /* ===== 左侧：backdrop-filter ===== */
+  .glass-backdrop {
+    position: absolute;
+    inset: 30px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    /* 关键属性：backdrop-filter */
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .glass-backdrop .inner-text {
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    /* 文字保持清晰！ */
+  }
+
+  .glass-backdrop .inner-sub {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.6);
+    text-align: center;
+    line-height: 1.6;
+  }
+
+  .glass-backdrop .tag {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    background: rgba(102, 126, 234, 0.3);
+    color: #a5b4fc;
+  }
+
+  /* ===== 右侧：filter ===== */
+  .glass-filter {
+    position: absolute;
+    inset: 30px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    /* 关键属性：filter（错误用法） */
+    filter: blur(12px);
+  }
+
+  .glass-filter .inner-text {
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    /* 文字也跟着模糊了！ */
+  }
+
+  .glass-filter .inner-sub {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.6);
+    text-align: center;
+    line-height: 1.6;
+  }
+
+  .glass-filter .tag {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    background: rgba(239, 68, 68, 0.3);
+    color: #fca5a5;
+  }
+
+  /* 代码展示 */
+  .code-block {
+    width: 320px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .code-block .prop {
+    color: #a78bfa;
+  }
+
+  .code-block .val {
+    color: #34d399;
+  }
+
+  .code-block .comment {
+    color: rgba(255, 255, 255, 0.25);
+  }
+
+  .code-block .wrong {
+    color: #f87171;
+    text-decoration: line-through;
+    opacity: 0.5;
+  }
+
+  /* blur 值调节 */
+  .slider-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .slider-label {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.5);
+    min-width: 100px;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 200px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #667eea;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(102, 126, 234, 0.4);
+  }
+
+  .blur-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: #667eea;
+    min-width: 40px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 结论 */
+  .conclusion {
+    max-width: 700px;
+    padding: 20px 28px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    text-align: center;
+  }
+
+  .conclusion h3 {
+    font-size: 15px;
+    color: #667eea;
+    margin-bottom: 10px;
+  }
+
+  .conclusion p {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.5);
+    line-height: 1.8;
+  }
+
+  .conclusion em {
+    font-style: normal;
+    color: #a5b4fc;
+  }
+
+  .arrow {
+    font-size: 40px;
+    color: rgba(255, 255, 255, 0.15);
+    align-self: center;
+  }
+</style>
+</head>
+<body>
+
+  <h1>backdrop-filter vs filter</h1>
+  <div class="subtitle">两者的模糊对象完全不同，不可混用</div>
+
+  <!-- 滑块控制 -->
+  <div class="slider-section">
+    <div class="slider-row">
+      <span class="slider-label">blur 值调节</span>
+      <input type="range" id="blurSlider" min="0" max="25" value="12" step="1">
+      <span class="blur-value" id="blurValue">12px</span>
+    </div>
+  </div>
+
+  <!-- 对比区 -->
+  <div class="comparison">
+    <!-- 左：backdrop-filter -->
+    <div class="card">
+      <div class="card-label">backdrop-filter: blur() ✅</div>
+      <div class="demo-area">
+        <div class="bg-text">CSS</div>
+        <div class="bg-text">BLUR</div>
+        <div class="bg-text">GLASS</div>
+        <div class="bg-text">效果</div>
+        <div class="bg-text">Aa</div>
+        <div class="glass-backdrop" id="backdropGlass">
+          <div class="tag">背后模糊，自身清晰</div>
+          <div class="inner-text">Hello 文字清晰</div>
+          <div class="inner-sub">背景被模糊了<br>但这些文字完全没有模糊</div>
+        </div>
+      </div>
+      <div class="code-block">
+        <div><span class="comment">/* 模糊元素背后的内容 */</span></div>
+        <div><span class="prop">backdrop-filter</span>: <span class="val">blur(12px)</span>;</div>
+        <div><span class="comment">/* 元素自身文字保持清晰 ✅ */</span></div>
+      </div>
+    </div>
+
+    <div class="arrow">VS</div>
+
+    <!-- 右：filter -->
+    <div class="card">
+      <div class="card-label">filter: blur() ❌</div>
+      <div class="demo-area">
+        <div class="bg-text">CSS</div>
+        <div class="bg-text">BLUR</div>
+        <div class="bg-text">GLASS</div>
+        <div class="bg-text">效果</div>
+        <div class="bg-text">Aa</div>
+        <div class="glass-filter" id="filterGlass">
+          <div class="tag">自身也跟着模糊了</div>
+          <div class="inner-text">文字也模糊了</div>
+          <div class="inner-sub">背景没有被模糊<br>连文字和边框全都糊了</div>
+        </div>
+      </div>
+      <div class="code-block">
+        <div><span class="comment">/* 模糊元素自身（包括文字） */</span></div>
+        <div><span class="prop">filter</span>: <span class="val">blur(12px)</span>;</div>
+        <div><span class="comment">/* 背景纹丝不动，文字全糊 ❌ */</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 结论 -->
+  <div class="conclusion">
+    <h3>核心区别</h3>
+    <p>
+      <em>backdrop-filter: blur()</em> → 模糊的是元素<em>背后</em>的背景，元素自身内容（文字、图标）保持清晰<br>
+      <em>filter: blur()</em> → 模糊的是元素<em>自身</em>，包括文字和所有子元素，背后的内容不受影响<br><br>
+      磨砂玻璃效果必须使用 <em>backdrop-filter</em>，千万不能用 <em>filter</em>
+    </p>
+  </div>
+
+<script>
+  const slider = document.getElementById('blurSlider');
+  const valueDisplay = document.getElementById('blurValue');
+  const backdropGlass = document.getElementById('backdropGlass');
+  const filterGlass = document.getElementById('filterGlass');
+
+  slider.addEventListener('input', function() {
+    const val = this.value;
+    valueDisplay.textContent = val + 'px';
+    backdropGlass.style.backdropFilter = `blur(${val}px)`;
+    backdropGlass.style.webkitBackdropFilter = `blur(${val}px)`;
+    filterGlass.style.filter = `blur(${val}px)`;
+  });
+</script>
+</body>
+</html>

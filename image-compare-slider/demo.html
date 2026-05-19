@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>分屏图片对比 Image Compare Slider</title>
+<link rel="stylesheet" href="https://unpkg.com/image-compare-viewer@1.0/dist/image-compare-viewer.min.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+    background: #111;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  h2 { color: rgba(255,255,255,0.5); font-size: 14px; letter-spacing: 2px; }
+
+  .compare-container {
+    width: 640px;
+    max-width: 90vw;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  .compare-container img {
+    width: 100%;
+    display: block;
+  }
+</style>
+</head>
+<body>
+  <h2>IMAGE COMPARE SLIDER</h2>
+  <div class="compare-container" id="compare">
+    <!-- After / Before 使用 picsum 占位图 -->
+    <img src="https://picsum.photos/seed/after-warm/640/400.jpg" alt="After">
+    <img src="https://picsum.photos/seed/before-cool/640/400.jpg" alt="Before">
+  </div>
+
+  <script src="https://unpkg.com/image-compare-viewer@1.0/dist/image-compare-viewer.min.js"></script>
+  <script>
+    new ImageCompare(document.getElementById('compare'), {
+      addCircle: true,
+      smoothing: true,
+      showLabels: true,
+      labelOptions: {
+        before: 'Before',
+        after: 'After',
+        onHover: true
+      }
+    }).mount();
+  </script>
+</body>
+</html>
