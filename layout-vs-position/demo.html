@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>布局问题 vs 定位问题 — 海报文案重叠对比</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: #0f0f1a;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 40px;
+  }
+
+  h1 {
+    font-size: 20px;
+    text-align: center;
+    color: rgba(255,255,255,0.8);
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: rgba(255,255,255,0.35);
+    text-align: center;
+    line-height: 1.8;
+  }
+
+  .subtitle em {
+    font-style: normal;
+    color: #f87171;
+  }
+
+  .subtitle .good {
+    color: #34d399;
+  }
+
+  /* 对比区 */
+  .comparison {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .example {
+    width: 340px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .example-label {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 6px;
+    text-align: center;
+  }
+
+  .example-label.bad {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+  }
+
+  .example-label.good {
+    background: rgba(52, 211, 153, 0.15);
+    color: #34d399;
+  }
+
+  /* ===== 错误做法：绝对定位 ===== */
+  .poster-wrong {
+    position: relative;
+    width: 100%;
+    height: 320px; /* 固定高度，文案变长就溢出 */
+    border-radius: 16px;
+    overflow: hidden;
+    border: 2px dashed rgba(239, 68, 68, 0.3);
+  }
+
+  .poster-wrong .bg {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(135deg, #667eea, #764ba2);
+    opacity: 0.8;
+  }
+
+  .poster-wrong .text {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 24px;
+    color: #fff;
+  }
+
+  .poster-wrong .text h3 { font-size: 18px; margin-bottom: 8px; }
+  .poster-wrong .text p { font-size: 13px; line-height: 1.6; opacity: 0.8; }
+
+  /* 溢出指示 */
+  .overflow-indicator {
+    display: none;
+    position: absolute;
+    bottom: -28px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 11px;
+    color: #f87171;
+  }
+
+  .poster-wrong.overflowed {
+    border-color: #f87171;
+  }
+
+  .poster-wrong.overflowed .overflow-indicator {
+    display: block;
+  }
+
+  /* ===== 正确做法：CSS Grid ===== */
+  .poster-right {
+    display: grid;
+    width: 100%;
+    min-height: 320px; /* 最小高度，内容可撑开 */
+    border-radius: 16px;
+    overflow: hidden;
+    border: 2px solid rgba(52, 211, 153, 0.3);
+  }
+
+  .poster-right .bg {
+    grid-area: 1 / 1;
+    background:
+      linear-gradient(135deg, #667eea, #764ba2);
+    opacity: 0.8;
+  }
+
+  .poster-right .text {
+    grid-area: 1 / 1;
+    align-self: end;
+    padding: 24px;
+    color: #fff;
+  }
+
+  .poster-right .text h3 { font-size: 18px; margin-bottom: 8px; }
+  .poster-right .text p { font-size: 13px; line-height: 1.6; opacity: 0.8; }
+
+  /* 代码展示 */
+  .code-compare {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .code-block {
+    width: 340px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 16px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 11px;
+    line-height: 1.8;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .code-block .comment { color: rgba(255,255,255,0.25); }
+  .code-block .prop { color: #a78bfa; }
+  .code-block .val { color: #34d399; }
+  .code-block .wrong-line {
+    color: #f87171;
+    text-decoration: line-through;
+    opacity: 0.6;
+  }
+
+  /* 控制按钮 */
+  .controls {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .ctrl-btn {
+    padding: 10px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .ctrl-btn:hover { transform: translateY(-1px); }
+  .ctrl-btn:active { transform: translateY(1px); }
+
+  .ctrl-btn.add {
+    background: rgba(102, 126, 234, 0.2);
+    color: #667eea;
+  }
+
+  .ctrl-btn.reset {
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  /* 高度指示器 */
+  .height-indicator {
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .height-indicator span {
+    font-weight: 600;
+  }
+
+  .height-indicator .bad-val { color: #f87171; }
+  .height-indicator .good-val { color: #34d399; }
+
+  /* 判断流程图 */
+  .flowchart {
+    max-width: 700px;
+    width: 100%;
+    padding: 24px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    text-align: center;
+  }
+
+  .flowchart h3 {
+    font-size: 14px;
+    color: #667eea;
+    margin-bottom: 16px;
+  }
+
+  .flow-line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 12px;
+    line-height: 2.2;
+    color: rgba(255,255,255,0.5);
+  }
+
+  .flow-line .q {
+    padding: 4px 12px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 6px;
+    color: rgba(255,255,255,0.7);
+  }
+
+  .flow-line .a-grid {
+    padding: 4px 12px;
+    background: rgba(52, 211, 153, 0.15);
+    border-radius: 6px;
+    color: #34d399;
+  }
+
+  .flow-line .a-abs {
+    padding: 4px 12px;
+    background: rgba(249, 115, 22, 0.15);
+    border-radius: 6px;
+    color: #f97316;
+  }
+</style>
+</head>
+<body>
+
+  <h1>布局问题 vs 定位问题</h1>
+  <div class="subtitle">
+    核心判断：元素需不需要参与父容器的尺寸计算？<br>
+    需要 → <span class="good">布局问题 → CSS Grid</span> &nbsp;|&nbsp;
+    不需要 → <span>定位问题 → position: absolute</span>
+  </div>
+
+  <!-- 控制按钮 -->
+  <div class="controls">
+    <button class="ctrl-btn add" onclick="addText()">加长文案</button>
+    <button class="ctrl-btn add" onclick="shortenText()">缩短文案</button>
+    <button class="ctrl-btn reset" onclick="resetText()">重置</button>
+  </div>
+
+  <!-- 对比 -->
+  <div class="comparison">
+    <!-- 错误：绝对定位 -->
+    <div class="example">
+      <div class="example-label bad">✗ 绝对定位 — 溢出</div>
+      <div class="poster-wrong" id="posterWrong">
+        <div class="bg"></div>
+        <div class="text">
+          <h3>海报标题</h3>
+          <p id="wrongText">这是一段简短的文案。</p>
+        </div>
+        <div class="overflow-indicator">⚠ 文案溢出！需要手动调 height</div>
+      </div>
+      <div class="height-indicator">
+        容器高度: <span class="bad-val" id="wrongHeight">320px</span>（固定值）
+      </div>
+    </div>
+
+    <!-- 正确：CSS Grid -->
+    <div class="example">
+      <div class="example-label good">✓ CSS Grid — 自适应</div>
+      <div class="poster-right" id="posterRight">
+        <div class="bg"></div>
+        <div class="text">
+          <h3>海报标题</h3>
+          <p id="rightText">这是一段简短的文案。</p>
+        </div>
+      </div>
+      <div class="height-indicator">
+        容器高度: <span class="good-val" id="rightHeight">320px</span>（min-height，内容撑开）
+      </div>
+    </div>
+  </div>
+
+  <!-- 代码对比 -->
+  <div class="code-compare">
+    <div class="code-block">
+      <div class="comment">/* ✗ 绝对定位 — 脱离文档流 */</div>
+      <div>.poster {</div>
+      <div>  position: relative;</div>
+      <div>  <span class="wrong-line">height: 320px; /* 固定值 */</span></div>
+      <div>}</div>
+      <div>.bg   { position: absolute; }</div>
+      <div>.text { position: absolute; bottom: 0; }</div>
+      <div class="comment">/* 父容器感知不到子元素 */</div>
+      <div class="comment">/* 文案变长 → 溢出 */</div>
+    </div>
+
+    <div class="code-block">
+      <div class="comment">/* ✓ CSS Grid — 保留文档流 */</div>
+      <div>.poster {</div>
+      <div>  <span class="prop">display</span>: <span class="val">grid</span>;</div>
+      <div>  <span class="prop">min-height</span>: <span class="val">320px</span>;</div>
+      <div>}</div>
+      <div>.bg   { <span class="prop">grid-area</span>: <span class="val">1 / 1</span>; }</div>
+      <div>.text { <span class="prop">grid-area</span>: <span class="val">1 / 1</span>; <span class="prop">align-self</span>: <span class="val">end</span>; }</div>
+      <div class="comment">/* 仍是 grid item，参与尺寸计算 */</div>
+      <div class="comment">/* 文案变长 → 容器自动变高 */</div>
+    </div>
+  </div>
+
+  <!-- 判断流程 -->
+  <div class="flowchart">
+    <h3>判断流程</h3>
+    <div class="flow-line">
+      <span class="q">元素需要参与父容器尺寸计算？</span>
+    </div>
+    <div class="flow-line">
+      是 → <span class="a-grid">布局问题 → CSS Grid（grid-area 重叠）</span>
+    </div>
+    <div class="flow-line">
+      否 → <span class="a-abs">定位问题 → position: absolute</span>
+    </div>
+  </div>
+
+<script>
+  const texts = [
+    '这是一段简短的文案。',
+    '这是一段中等长度的文案，用来演示内容变化时两种方案的不同表现。',
+    '这是一段很长的文案，当海报需要承载更多信息时，你会发现绝对定位方案的容器高度是固定的，内容直接溢出边界。而 Grid 方案的 min-height 允许容器被内容自然撑开，永远不会溢出。这就是保留文档流的优势：内容驱动空间，而非手动猜测高度。',
+    '再加一段更长的文案来极限测试。在实际项目中，海报文案可能来自 CMS 后台、用户输入或多语言翻译，长度完全不可控。如果用固定高度 + 绝对定位，你只能不断地加媒体查询修补——宽度变了补一条、文案长了补一条、新语言加一条。代码越来越脆弱。而 Grid 方案从根源上消除了这个问题：内容变了，容器自动响应。不需要猜，不需要补。'
+  ];
+
+  let currentLevel = 0;
+
+  function updateDisplay() {
+    const t = texts[currentLevel];
+    document.getElementById('wrongText').textContent = t;
+    document.getElementById('rightText').textContent = t;
+
+    // 检查溢出
+    const wrongPoster = document.getElementById('posterWrong');
+    const wrongTextEl = wrongPoster.querySelector('.text');
+    const isOverflowed = wrongTextEl.scrollHeight > wrongPoster.clientHeight - 10;
+
+    if (isOverflowed) {
+      wrongPoster.classList.add('overflowed');
+    } else {
+      wrongPoster.classList.remove('overflowed');
+    }
+
+    // 更新高度显示
+    requestAnimationFrame(() => {
+      document.getElementById('wrongHeight').textContent = wrongPoster.offsetHeight + 'px';
+      document.getElementById('rightHeight').textContent = document.getElementById('posterRight').offsetHeight + 'px';
+    });
+  }
+
+  function addText() {
+    if (currentLevel < texts.length - 1) {
+      currentLevel++;
+      updateDisplay();
+    }
+  }
+
+  function shortenText() {
+    if (currentLevel > 0) {
+      currentLevel--;
+      updateDisplay();
+    }
+  }
+
+  function resetText() {
+    currentLevel = 0;
+    updateDisplay();
+  }
+
+  updateDisplay();
+</script>
+</body>
+</html>

@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>视口单位详解 svh / lvh / dvh</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0a0a1a;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 32px;
+  }
+
+  h1 { font-size: 20px; color: rgba(255,255,255,0.8); text-align: center; }
+
+  .desc {
+    font-size: 13px;
+    color: rgba(255,255,255,0.35);
+    text-align: center;
+    line-height: 1.8;
+    max-width: 600px;
+  }
+
+  /* ===== 模拟手机 ===== */
+  .phone-grid {
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .phone-demo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .phone-label {
+    font-size: 14px;
+    font-weight: 700;
+    padding: 6px 16px;
+    border-radius: 6px;
+  }
+
+  .phone-label.svh { background: rgba(52, 211, 153, 0.15); color: #34d399; }
+  .phone-label.lvh { background: rgba(102, 126, 234, 0.15); color: #a5b4fc; }
+  .phone-label.dvh { background: rgba(251, 146, 60, 0.15); color: #fb923c; }
+
+  .phone {
+    width: 200px;
+    height: 400px;
+    border-radius: 28px;
+    border: 3px solid rgba(255,255,255,0.15);
+    overflow: hidden;
+    position: relative;
+    background: #111;
+  }
+
+  /* 浏览器 UI 模拟 */
+  .browser-ui {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 36px;
+    background: rgba(40, 40, 50, 0.95);
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    gap: 5px;
+    transition: height 0.4s ease;
+  }
+
+  .browser-ui .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .dot.r { background: #ef4444; }
+  .dot.y { background: #eab308; }
+  .dot.g { background: #22c55e; }
+
+  .url-bar {
+    flex: 1;
+    height: 18px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 4px;
+    margin-left: 6px;
+  }
+
+  .bottom-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 24px;
+    background: rgba(40, 40, 50, 0.95);
+    z-index: 20;
+    transition: height 0.4s ease;
+  }
+
+  /* Banner 内容区 */
+  .banner-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px;
+    z-index: 10;
+  }
+
+  .banner-bg {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    opacity: 0.8;
+  }
+
+  .banner-title {
+    position: relative;
+    z-index: 1;
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  .banner-sub {
+    position: relative;
+    z-index: 1;
+    font-size: 10px;
+    color: rgba(255,255,255,0.6);
+  }
+
+  /* CTA 按钮 */
+  .cta-btn {
+    position: relative;
+    z-index: 1;
+    margin-top: 8px;
+    padding: 8px 24px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .cta-btn:hover { background: rgba(255,255,255,0.3); }
+
+  /* 按钮是否可见的标记 */
+  .cta-status {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 30;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .cta-status.visible {
+    background: rgba(52, 211, 153, 0.2);
+    color: #34d399;
+  }
+
+  .cta-status.hidden {
+    background: rgba(239, 68, 68, 0.2);
+    color: #f87171;
+  }
+
+  /* 页面其余内容 */
+  .page-rest {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #1a1a2e;
+    padding: 12px;
+    z-index: 5;
+    transition: height 0.4s ease;
+  }
+
+  .page-rest-line {
+    height: 6px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 3px;
+    margin-bottom: 6px;
+  }
+
+  .page-rest-line:last-child { width: 60%; margin-bottom: 0; }
+
+  /* ===== 尺寸标注 ===== */
+  .size-annotation {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+  }
+
+  .size-bar {
+    height: 3px;
+    border-radius: 2px;
+  }
+
+  .size-bar.svh-bar { width: 60px; background: #34d399; }
+  .size-bar.lvh-bar { width: 85px; background: #a5b4fc; }
+  .size-bar.dvh-bar { width: 75px; background: #fb923c; }
+
+  /* ===== 控制面板 ===== */
+  .sim-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 20px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    max-width: 700px;
+    width: 100%;
+  }
+
+  .sim-controls h3 {
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 1px;
+  }
+
+  .sim-btns {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .sim-btn {
+    padding: 10px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: #fff;
+  }
+
+  .sim-btn:hover { transform: translateY(-1px); }
+
+  .sim-btn.ui-show {
+    background: rgba(239, 68, 68, 0.2);
+    color: #f87171;
+  }
+
+  .sim-btn.ui-hide {
+    background: rgba(52, 211, 153, 0.2);
+    color: #34d399;
+  }
+
+  .sim-btn.ui-toggle {
+    background: rgba(251, 146, 60, 0.2);
+    color: #fb923c;
+  }
+
+  .sim-state {
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+  }
+
+  /* ===== 决策表 ===== */
+  .decision-table {
+    max-width: 700px;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .decision-table th {
+    padding: 12px 16px;
+    text-align: left;
+    background: rgba(255,255,255,0.04);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.5);
+    font-weight: 600;
+  }
+
+  .decision-table td {
+    padding: 10px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: rgba(255,255,255,0.6);
+  }
+
+  .decision-table code {
+    background: rgba(255,255,255,0.06);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #a5b4fc;
+  }
+
+  /* ===== 兼容性代码 ===== */
+  .compat-code {
+    max-width: 700px;
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 16px 20px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 12px;
+    line-height: 2;
+    color: rgba(255,255,255,0.6);
+  }
+
+  .compat-code .comment { color: rgba(255,255,255,0.25); }
+  .compat-code .prop { color: #a78bfa; }
+  .compat-code .val { color: #34d399; }
+</style>
+</head>
+<body>
+
+  <h1>视口单位：svh / lvh / dvh</h1>
+  <div class="desc">
+    移动端 <code>100vh</code> ≠ 用户可见区域，首屏按钮可能被浏览器 UI 遮挡<br>
+    点击下方按钮模拟浏览器地址栏的显示/隐藏
+  </div>
+
+  <!-- 三部手机 -->
+  <div class="phone-grid">
+    <!-- svh -->
+    <div class="phone-demo">
+      <div class="phone-label svh">svh — 最小视口</div>
+      <div class="phone" id="phoneSvh">
+        <div class="browser-ui" id="uiSvh">
+          <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+          <div class="url-bar"></div>
+        </div>
+        <div class="bottom-bar" id="bottomSvh"></div>
+        <div class="banner-content" id="contentSvh" style="top: 60px; bottom: 24px;">
+          <div class="banner-bg"></div>
+          <div class="banner-title">Welcome</div>
+          <div class="banner-sub">100svh · 最小视口</div>
+          <button class="cta-btn">开始使用</button>
+        </div>
+        <div class="cta-status visible" id="statusSvh">✓ 按钮始终可见</div>
+      </div>
+      <div class="size-annotation">
+        <div class="size-bar svh-bar"></div>
+        <span>UI 显示时的高度，最小值</span>
+      </div>
+    </div>
+
+    <!-- lvh -->
+    <div class="phone-demo">
+      <div class="phone-label lvh">lvh — 最大视口 (= vh)</div>
+      <div class="phone" id="phoneLvh">
+        <div class="browser-ui" id="uiLvh">
+          <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+          <div class="url-bar"></div>
+        </div>
+        <div class="bottom-bar" id="bottomLvh"></div>
+        <div class="banner-content" id="contentLvh" style="top: 0px; bottom: 0px;">
+          <div class="banner-bg"></div>
+          <div class="banner-title">Welcome</div>
+          <div class="banner-sub">100lvh · 最大视口</div>
+          <button class="cta-btn">开始使用</button>
+        </div>
+        <div class="cta-status hidden" id="statusLvh">✗ 按钮被遮挡</div>
+      </div>
+      <div class="size-annotation">
+        <div class="size-bar lvh-bar"></div>
+        <span>UI 隐藏时的最大高度</span>
+      </div>
+    </div>
+
+    <!-- dvh -->
+    <div class="phone-demo">
+      <div class="phone-label dvh">dvh — 动态视口</div>
+      <div class="phone" id="phoneDvh">
+        <div class="browser-ui" id="uiDvh">
+          <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+          <div class="url-bar"></div>
+        </div>
+        <div class="bottom-bar" id="bottomDvh"></div>
+        <div class="banner-content" id="contentDvh" style="top: 30px; bottom: 12px;">
+          <div class="banner-bg"></div>
+          <div class="banner-title">Welcome</div>
+          <div class="banner-sub">100dvh · 动态跟随</div>
+          <button class="cta-btn">开始使用</button>
+        </div>
+        <div class="cta-status visible" id="statusDvh">~ 跟随变化</div>
+      </div>
+      <div class="size-annotation">
+        <div class="size-bar dvh-bar"></div>
+        <span>实时跟随 UI 状态</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模拟控制 -->
+  <div class="sim-controls">
+    <h3>模拟浏览器 UI 状态</h3>
+    <div class="sim-btns">
+      <button class="sim-btn ui-show" onclick="setUIState('show')">显示地址栏（滚动后）</button>
+      <button class="sim-btn ui-hide" onclick="setUIState('hide')">隐藏地址栏（滚动中）</button>
+      <button class="sim-btn ui-toggle" onclick="toggleUI()">来回切换（模拟滚动抖动）</button>
+    </div>
+    <div class="sim-state" id="simState">当前状态：地址栏显示</div>
+  </div>
+
+  <!-- 决策表 -->
+  <table class="decision-table">
+    <thead>
+      <tr>
+        <th>场景</th>
+        <th>推荐单位</th>
+        <th>原因</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>首屏 + 核心交互按钮</td>
+        <td><code>100svh</code></td>
+        <td>按钮稳定出现在用户视线中</td>
+      </tr>
+      <tr>
+        <td>装饰性背景图</td>
+        <td><code>100lvh</code></td>
+        <td>底部被裁切无所谓，语义更清晰</td>
+      </tr>
+      <tr>
+        <td>全屏弹窗（禁止滚动）</td>
+        <td><code>100dvh</code></td>
+        <td>动态占满，无抖动风险</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- 兼容性降级代码 -->
+  <div class="compat-code">
+    <div class="comment">/* 渐进增强：利用 CSS 层叠机制 */</div>
+    <div>.hero {</div>
+    <div>  <span class="prop">height</span>: <span class="val">100vh</span>;   <span class="comment">/* 1. 所有浏览器都能识别的兜底 */</span></div>
+    <div>  <span class="prop">height</span>: <span class="val">100svh</span>;  <span class="comment">/* 2. 支持 svh 的浏览器覆盖 */</span></div>
+    <div>}</div>
+  </div>
+
+<script>
+  let uiVisible = true;
+  let toggleInterval = null;
+
+  function setUIState(state) {
+    if (toggleInterval) {
+      clearInterval(toggleInterval);
+      toggleInterval = null;
+    }
+    uiVisible = state === 'show';
+    applyUI();
+  }
+
+  function toggleUI() {
+    if (toggleInterval) {
+      clearInterval(toggleInterval);
+      toggleInterval = null;
+      document.getElementById('simState').textContent = '当前状态：已停止切换';
+      return;
+    }
+    toggleInterval = setInterval(() => {
+      uiVisible = !uiVisible;
+      applyUI();
+      document.getElementById('simState').textContent = '当前状态：模拟滚动抖动中...';
+    }, 600);
+  }
+
+  function applyUI() {
+    const topH = uiVisible ? 36 : 8;
+    const botH = uiVisible ? 24 : 4;
+
+    // svh: 固定用最小值（UI 显示时的高度），始终安全
+    const svhTop = 60; // 固定偏移
+    const svhBot = 24;
+    setPhone('Svh', svhTop, svhBot, true);
+
+    // lvh: 用最大值（UI 隐藏时的高度），UI 显示时溢出
+    const lvhTop = 0;
+    const lvhBot = 0;
+    const lvhSafe = !uiVisible;
+    setPhone('Lvh', lvhTop, lvhBot, lvhSafe);
+
+    // dvh: 动态跟随
+    const dvhTop = topH + 24;
+    const dvhBot = botH + 8;
+    setPhone('Dvh', dvhTop, dvhBot, true);
+
+    // 更新 UI 元素高度
+    ['Svh', 'Lvh', 'Dvh'].forEach(id => {
+      document.getElementById('ui' + id).style.height = topH + 'px';
+      document.getElementById('bottom' + id).style.height = botH + 'px';
+    });
+
+    if (!toggleInterval) {
+      document.getElementById('simState').textContent =
+        '当前状态：地址栏' + (uiVisible ? '显示' : '隐藏');
+    }
+  }
+
+  function setPhone(id, topOffset, botOffset, safe) {
+    const content = document.getElementById('content' + id);
+    content.style.top = topOffset + 'px';
+    content.style.bottom = botOffset + 'px';
+
+    const status = document.getElementById('status' + id);
+    if (id === 'Svh') {
+      status.className = 'cta-status visible';
+      status.textContent = '✓ 按钮始终可见';
+    } else if (id === 'Lvh') {
+      status.className = safe ? 'cta-status visible' : 'cta-status hidden';
+      status.textContent = safe ? '✓ 刚好可见' : '✗ 按钮被遮挡';
+    } else {
+      status.className = 'cta-status visible';
+      status.textContent = '~ 跟随变化';
+    }
+  }
+
+  // 初始状态
+  applyUI();
+</script>
+</body>
+</html>
